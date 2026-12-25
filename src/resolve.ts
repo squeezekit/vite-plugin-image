@@ -62,7 +62,10 @@ export async function resolveImage(request: ResolveRequest): Promise<Resolution>
   }
   if (html || /^\.\.?\//.test(pathname)) {
     const file = path.resolve(from, pathname)
-    return isFile(file) ? { file } : { skip: 'file not found', missing: true }
+    if (isFile(file)) return { file }
+    // Another instance of the plugin can refer to files in its cache.
+    const resolved = (await resolveId?.(pathname))?.split('?')[0]
+    return resolved && isFile(resolved) ? { file: resolved } : { skip: 'file not found', missing: true }
   }
   if (resolveId && matchesAlias(pathname, config)) {
     const resolved = (await resolveId(pathname))?.split('?')[0]

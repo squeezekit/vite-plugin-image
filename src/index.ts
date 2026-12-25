@@ -184,6 +184,8 @@ export function squeezeImages(options: ImageOptions = {}): Plugin[] {
       order: 'pre',
       filter: { id: /\.(?:avif|webp|jpe?g|png|jxl|gif|svg)(?:\?(?:no-)?inline)?$/i },
       handler(id, importer) {
+        const cached = context.encoder.locate(id)
+        if (cached) return normalizePath(cached) + (/\?.*$/.exec(id)?.[0] ?? '')
         if (standalone) return resolveGenerated(id, importer)
         // In dev, scripts import files that do not exist until the browser asks for them.
         // Vite also looks for each of them without the query, to watch it for changes.

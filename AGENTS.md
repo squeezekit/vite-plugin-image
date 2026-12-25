@@ -57,6 +57,7 @@ Run `npm run check` and `npm test` before you say that something is done.
 
 - Plugins do not see files loaded with `@import` in CSS. That is why CSS is only marked in `transform` and changed in `generateBundle`.
 - `image-set()` has to be written after minification, or the minifier removes the line for older browsers.
+- In production builds, Vue makes the id of scoped styles from the code of a component. That is why `src/transforms/vue.ts` writes `Encoder.shortName()` instead of the path of the cache, and `resolveId` finds the file. Vue only does this with `NODE_ENV=production`, and tests have to set that.
 - `vue/compiler-sfc` caches parsed files, and compiling changes them. `src/transforms/vue.ts` passes its own `sourceRoot` to get a separate copy.
 - New `<source>` elements are `hidden`. Without it, each one becomes an item in grid and flex layouts when the `<picture>` has `display: contents`. Write `hidden` without a value, because React leaves out `hidden=""`.
 - Browsers prefer ICO, SVG or PNG in different situations. Read `docs/favicon.md` before you change the order or the attributes of icon links.

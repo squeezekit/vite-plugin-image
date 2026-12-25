@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import path from 'node:path'
@@ -253,6 +254,25 @@ export class Encoder {
     } catch {
       return undefined
     }
+  }
+
+  /** The folder and name of a file in the cache. They stay the same when the cache is somewhere else. */
+  shortName(file: string): string | undefined {
+    const [key = '', name, ...rest] = path.relative(this.#config.cacheDir, file).split(path.sep)
+    return /^[\da-f]{16}$/.test(key) && name && rest.length === 0 ? `${key}/${name}` : undefined
+  }
+
+  /** Finds a file in the cache by a relative URL with its `shortName`. */
+  locate(url: string): string | undefined {
+    const [, key, name] = /^\.\/([\da-f]{16})\/([^/\\?#]+)(?:\?|$)/.exec(url) ?? []
+    if (!key || !name) return undefined
+    const names = [name]
+    try {
+      names.push(decodeURIComponent(name))
+    } catch {
+      // The name itself contains a percent sign.
+    }
+    return names.map((known) => path.join(this.#config.cacheDir, key, known)).find((file) => existsSync(file))
   }
 
   #describe(source: SourceImage, format: OutputFormat, width: number, quality?: number) {

@@ -55,6 +55,8 @@ Vite puts a hash of the content into the name of each file: `photo.jpg` becomes 
 
 For this to work, the same image has to give the same bytes on every computer. The AVIF encoder creates different files depending on how many CPU threads it uses, so the plugin always uses four. This setting of sharp counts for the whole Vite process.
 
+The folder of the cache does not change names either. There is one exception: with `build.minify: false`, Rolldown writes the path of each module into your scripts as a comment, and that includes files in the cache.
+
 A new version of sharp or of this plugin can create other files, and then the names change once.
 
 To turn the hashes off, set [`assetFileNames`](https://rolldown.rs/reference/OutputOptions.assetFileNames) to `'assets/[name][extname]'` in `build.rolldownOptions.output`. Then your server has to tell browsers when to load a file again.

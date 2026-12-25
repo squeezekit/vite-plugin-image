@@ -9,11 +9,18 @@ export const escapeAttribute = (value: string): string => value.replace(/&/g, '&
 /** Tells Vite what to do with a file. Without it, Vite would decide by the path in our cache. */
 const query = ({ inline }: Candidate): string => (inline ? '?inline' : '?no-inline')
 
-/** Writes files as URLs relative to `from`, for file types where Vite resolves those. */
-export function relativeUrls(from: string, candidates: Candidate[]): string {
+/**
+ * Writes files as URLs relative to `from`, for file types where Vite resolves those.
+ * `shorten` can replace the path of a file with one that only this plugin resolves.
+ */
+export function relativeUrls(
+  from: string,
+  candidates: Candidate[],
+  shorten?: (file: string) => string | undefined,
+): string {
   return candidates
     .map((candidate) => {
-      const relative = normalizePath(path.relative(from, candidate.file))
+      const relative = shorten?.(candidate.file) ?? normalizePath(path.relative(from, candidate.file))
       const url = encodeURI(relative.startsWith('.') ? relative : `./${relative}`).replace(/,/g, '%2C')
       return `${url}${query(candidate)}${descriptor(candidate)}`
     })

@@ -1,4 +1,4 @@
-import { readFile, readdir } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { rolldown } from 'rolldown'
 import { rollup } from 'rollup'
@@ -26,14 +26,14 @@ const jsx = {
   },
 }
 
-const bundlers: [string, (plugin: ImageOptions, dir: string) => Promise<unknown>][] = [
+const bundlers: [string, (plugin: ImageOptions, dir: string, extra?: object) => Promise<unknown>][] = [
   [
     'Rolldown',
-    async (plugin, dir) => {
+    async (plugin, dir, extra) => {
       const bundle = await rolldown({
         input: path.join(root, 'app.jsx'),
         external: [/^react/],
-        plugins: [squeezeImages(plugin)],
+        plugins: [squeezeImages(plugin), extra as never],
       })
       await bundle.write({ dir })
       await bundle.close()
@@ -41,12 +41,12 @@ const bundlers: [string, (plugin: ImageOptions, dir: string) => Promise<unknown>
   ],
   [
     'Rollup',
-    async (plugin, dir) => {
+    async (plugin, dir, extra) => {
       const input = path.join(root, 'app.jsx')
       const bundle = await rollup({
         input,
         external: [/^react/],
-        plugins: [squeezeImages(plugin) as never, jsx],
+        plugins: [squeezeImages(plugin) as never, extra as never, jsx],
       })
       await bundle.write({ dir })
       await bundle.close()
@@ -76,4 +76,26 @@ it.each(bundlers)('%s puts a single small file into the script', async (_, run) 
   await run({ ...options, formats: ['webp'], widths: [100] }, dir)
   expect(await readFile(path.join(dir, 'app.js'), 'utf8')).toContain('data:image/webp;base64,')
   expect(await readdir(dir)).toEqual(['app.js'])
+})
+
+it.each(bundlers)('%s finds the files that Vue components refer to', async (_, run) => {
+  const dir = path.join(root, 'out')
+  await writeFile(path.join(root, 'App.vue'), '<template><img src="./photo.jpg" alt=""></template>')
+  await writeFile(path.join(root, 'app.jsx'), "export { default } from './App.vue'")
+  /** Compilers for Vue turn the URLs in a template into imports. */
+  const compiler = {
+    name: 'compiler',
+    transform(code: string, id: string) {
+      if (!id.endsWith('.vue')) return undefined
+      const urls = [...new Set(code.match(/[^\s"]+\?no-inline/g))]
+      const imports = urls.map((url, i) => `import a${i} from ${JSON.stringify(url)}`)
+      const names = urls.map((_url, i) => `a${i}`)
+      return { code: `${imports.join('\n')}\nexport default [${names.join()}]`, map: null, moduleType: 'js' }
+    },
+  }
+  await run(options, dir, compiler)
+  const code = await readFile(path.join(dir, 'app.js'), 'utf8')
+  const names = await readdir(path.join(dir, 'assets'))
+  expect(names).toHaveLength(4)
+  for (const name of names) expect(code).toContain(`assets/${name}`)
 })

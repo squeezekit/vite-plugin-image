@@ -1,9 +1,9 @@
-import { cp } from 'node:fs/promises'
+import { cp, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { beforeAll, describe, expect, it } from 'vite-plus/test'
-import type { ImageOptions } from '../src/index.ts'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vite-plus/test'
+import squeezeImages, { type ImageOptions } from '../src/index.ts'
 import { checkMarkup, fixture, jpeg } from './helpers.ts'
 
 let hero: Buffer
@@ -11,6 +11,8 @@ let small: Buffer
 beforeAll(async () => {
   ;[hero, small] = await Promise.all([jpeg(400, 300), jpeg(200, 150)])
 })
+
+afterEach(() => vi.unstubAllEnvs())
 
 async function render(component: string, options: ImageOptions = {}) {
   const site = await fixture(
@@ -77,6 +79,71 @@ it.each([
   await expect(checkMarkup(markup, client.dir, expected)).rejects.toThrow('ENOENT')
   await cp(path.join(server.dir, 'assets'), path.join(client.dir, 'assets'), { recursive: true })
   expect((await checkMarkup(markup, client.dir, expected)).map((tag) => tag.type)).toEqual(all)
+})
+
+it('the folder of the cache does not change the output', async () => {
+  // Only then, Vue uses the code of a component for the id of its scoped styles.
+  vi.stubEnv('NODE_ENV', 'production')
+  const drawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9">\n  <!-- a -->\n  <path d="M 0 0 L 9 9"/>\n</svg>`
+  const files = {
+    'src/client.js': `import { createApp } from 'vue'\nimport App from './App.vue'\ncreateApp(App).mount('body')`,
+    'src/App.vue': `<script setup>import small from './small.jpg'</script>
+      <template>
+        <img src="./hero.jpg" alt=""><img :src="small" alt=""><img src="./my drawing, 100%25 ş.svg" alt="">
+        <picture><source media="(min-width: 9px)" srcset="/pub.jpg"><img src="./hero.jpg" alt=""></picture>
+      </template>
+      <style scoped>img { background: url(./hero.jpg) }</style>`,
+    'src/hero.jpg': hero,
+    'src/small.jpg': small,
+    'src/my drawing, 100% ş.svg': drawing,
+    // Rolldown merges files with the same content.
+    'public/pub.jpg': await jpeg(300, 200),
+  }
+  const build = async (cacheDir?: string) => {
+    const site = await fixture(files, { svg: true, ...(cacheDir ? { cacheDir } : {}) }, [vue()])
+    const { files: names, dir } = await site.build({
+      build: { assetsInlineLimit: 0, rolldownOptions: { input: 'src/client.js' } },
+    })
+    const content: Record<string, string> = {}
+    for (const name of names.toSorted()) {
+      const file = path.join(dir, name)
+      if ((await stat(file)).isFile()) content[name] = (await readFile(file)).toString('base64')
+    }
+    expect(site.messages.join('\n')).not.toMatch(/not found|warn/i)
+    return content
+  }
+  const output = await build()
+  const text = (type: string) =>
+    Buffer.from(output[Object.keys(output).find((name) => name.endsWith(type))!]!, 'base64').toString()
+  expect(text('.css')).toMatch(/data-v-[\da-f]{8}/)
+  expect(text('.js')).toMatch(/assets\/hero-100w-[\w-]+\.avif/)
+  expect(text('.svg')).not.toContain('<!--')
+  for (const cacheDir of ['.cache/squeezekit', '../outside-cache']) {
+    expect(await build(cacheDir)).toEqual(output)
+  }
+})
+
+it('a second instance leaves the files of the first one alone', async () => {
+  const site = await fixture(
+    {
+      'src/client.js': `import App from './App.vue'\nconsole.log(App)`,
+      'src/App.vue': `<template><img src="./hero.jpg" alt=""><img src="./shots/s.jpg" alt=""></template>`,
+      'src/hero.jpg': hero,
+      'src/shots/s.jpg': small,
+    },
+    { exclude: '**/shots/**' },
+    [vue()],
+  )
+  const output = await site.build({
+    build: { rolldownOptions: { input: 'src/client.js' } },
+    plugins: [squeezeImages({ include: 'src/shots/**', formats: ['webp', 'original'], widths: [50] })],
+  })
+  expect(site.messages.join('\n')).not.toContain('not found')
+  const code = await output.read(/\.js$/)
+  expect(code.match(/image\/avif/g)).toHaveLength(1)
+  expect(code.match(/image\/webp/g)).toHaveLength(2)
+  expect(code.match(/assets\/hero-/g)).toHaveLength(6)
+  expect(code.match(/assets\/s-/g)).toHaveLength(2)
 })
 
 describe('images in Vue templates', () => {

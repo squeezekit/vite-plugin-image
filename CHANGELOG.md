@@ -2,6 +2,10 @@
 
 This project follows [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Fixes the names of CSS and JavaScript files with Vue components that use `<style scoped>`. They depended on the folder of [`cacheDir`](docs/options.md#cachedir), so CI and your computer could create different names. When you update, the names of these files change once
+
 ## 0.2.1
 
 - **Changed:** The plugin is now free for companies with up to US $500,000 a year and up to 50 people, instead of US $1 million and 100 people. Larger companies need a [license](docs/license.md#prices), from US $49 a month. Version 0.2.0 keeps its limits

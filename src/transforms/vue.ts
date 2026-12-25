@@ -111,10 +111,14 @@ export async function transformVue(
   if (found.length === 0) return undefined
 
   const from = path.dirname(id)
+  // In builds, Vue turns the code of a component into the id of its scoped styles, and that id
+  // changes the names of files. So the code must not contain the path of the cache. In dev, Vue
+  // writes URLs that Vite does not resolve again.
+  const shorten = context.dev ? undefined : (file: string) => context.encoder.shortName(file)
   const dialect: Dialect = {
     resolve: (url) => resolveImage({ url, from, config: context.config, resolveId: resolve.url }),
     attribute: (name, value) => `${name}="${escapeAttribute(value)}"`,
-    files: (name, candidates) => `${name}="${relativeUrls(from, candidates)}"`,
+    files: (name, candidates) => `${name}="${relativeUrls(from, candidates, shorten)}"`,
     hoist: ({ name }) => HOISTED.test(name),
     close: ' />',
   }
