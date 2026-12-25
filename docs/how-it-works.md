@@ -39,10 +39,11 @@ The plugin follows your Vite config. You do not have to repeat any of it in the 
 
 For an image that becomes a part of the page, Vite looks at the size of the original. The plugin only does more when a single file is left: then it is put into the page if it is smaller than the limit.
 
-There are three cases where images in CSS stay as they are:
+There are four cases where images in CSS stay as they are:
 
 - Vite puts an image into the CSS, and you use [`include` or `exclude`](options.md#include). The plugin cannot tell which file it was.
 - Vite puts an SVG into the CSS. Vite makes it a little smaller itself.
+- The URL points to a part of an SVG, such as `sprite.svg#icon`, or has a query, such as `photo.png?v=2`. Images in the `public` folder are converted even with a query.
 - The output format is `iife` and `base` is `''` or `'./'`. There, a script creates the URL when it runs.
 
 ## The cache

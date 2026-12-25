@@ -97,6 +97,9 @@ function replaceDeclarations(css: string, replace: (declaration: Declaration) =>
 
 const urlOf = (match: readonly (string | undefined)[]): string => match[1] ?? match[2] ?? match[3] ?? ''
 
+/** How Vite writes a file until its name is known. The second part stands for a query or fragment. */
+const ASSET = /^__VITE_ASSET__([\w$]{22})(?:_([a-f\d]{24}))?__$/
+
 const DATA_URL = /^data:image\/(png|jpeg|webp|avif|gif);base64,([\w+/=]+)$/
 
 /** What `shrinkInlined` created, so that another instance of the plugin does not encode it again. */
@@ -175,9 +178,11 @@ export function markCss(css: string, id: string, assetName: (reference: string) 
     const marked = value.replace(URL_FUNCTION, (text, ...groups: (string | undefined)[]) => {
       const url = groups[0] ?? groups[1] ?? groups[2] ?? ''
       const [clean = ''] = url.split(MARKER)
-      const asset = /^__VITE_ASSET__([\w$]+)__$/.exec(clean)
-      const local = asset
-        ? /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(assetName(asset[1]!))
+      const [, reference, suffix] = ASSET.exec(clean) ?? []
+      // Like in markup, the author wants this exact file, or only a part of an SVG file.
+      if (suffix) return text
+      const local = reference
+        ? /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(assetName(reference))
         : /^__VITE_PUBLIC_ASSET__\w+__$/.test(clean) ||
           /^\/[^/?#][^?#]*\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(clean)
       if (!local) return text
@@ -244,6 +249,7 @@ export async function transformCss(context: Context, css: string, output: CssOut
     const write = (name: string): string => `url("${builtUrl(config, name, output.fileName)}")`
     if (!context.accepts(file)) throw new Skip('excluded by include/exclude')
     if (isSvg(file)) {
+      if (url.includes('#')) throw new Skip('a part of an SVG file')
       if (!context.svg) throw new Skip('SVG files need the "svg" option')
       const smaller = await context.svg(file)
       if (smaller.file === file) throw new Skip('SVGO cannot make it smaller')

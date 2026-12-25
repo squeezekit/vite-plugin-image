@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { svelte } from '@sveltejs/vite-plugin-svelte'
+import vue from '@vitejs/plugin-vue'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vite-plus/test'
+import type { PluginOption } from 'vite'
 import squeezeImages, { type ImageOptions } from '../src/index.ts'
 import { declarations, markCss } from '../src/transforms/css.ts'
 import { checkMarkup, fixture, jpeg } from './helpers.ts'
@@ -151,6 +154,55 @@ describe('CSS backgrounds', () => {
     expect(sets(result.css)).toBe(0)
     expect(result.css).not.toContain('#sqk')
     expect(result.output.files.filter((file) => file.endsWith('.avif'))).toEqual([])
+  })
+})
+
+describe('URLs with a query or fragment', () => {
+  const sprite =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><!-- a comment --><rect id="icon" width="9.000" height="9.000"/></svg>'
+  const styles =
+    '.a{background:url(./hero.jpg)}.b{background:url(./hero.jpg?v=2)}.c{background:url(./sprite.svg)}.d{background:url(./sprite.svg#icon)}'
+  const valueOf = (css: string, name: string): string =>
+    new RegExp(String.raw`\.${name}\b[^{]*\{([^}]*)\}`).exec(css)?.[1] ?? 'missing'
+
+  it.each<[string, string, string, PluginOption]>([
+    ['CSS files', 'a.css', styles, undefined],
+    ['Vue', 'A.vue', `<template><i class="a b c d" /></template><style scoped>${styles}</style>`, vue()],
+    ['Svelte', 'A.svelte', `<i class="a b c d"></i><style>${styles}</style>`, svelte({ configFile: false })],
+  ])('stay as Vite writes them in %s', async (_, name, code, plugin) => {
+    const build = async (css: boolean) => {
+      const files = {
+        'index.html': '<script type="module" src="/src/main.js"></script>',
+        'src/main.js': `import * as all from './${name}'\nconsole.log(all)`,
+        [`src/${name}`]: code,
+        'src/hero.jpg': hero,
+        'src/sprite.svg': sprite,
+      }
+      const site = await fixture(files, { css, svg: true }, [plugin])
+      const output = await site.build({ build: { assetsInlineLimit: 0 } })
+      return { output, css: await output.read(/\.css$/) }
+    }
+    const [plain, result] = [await build(false), await build(true)]
+    expect(valueOf(result.css, 'a')).toMatch(/;background:image-set\(url\("[^"]+\.avif"\)/)
+    expect(valueOf(result.css, 'b')).toMatch(/^background:url\(\/assets\/hero-[\w-]+\.jpg\?v=2\)$/)
+    expect(valueOf(result.css, 'b')).toBe(valueOf(plain.css, 'b'))
+    expect(valueOf(result.css, 'c')).not.toBe(valueOf(plain.css, 'c'))
+    expect(valueOf(result.css, 'd')).toMatch(/^background:url\(\/assets\/sprite-[\w-]+\.svg#icon\)$/)
+    expect(valueOf(result.css, 'd')).toBe(valueOf(plain.css, 'd'))
+    // The files that they point to are still there, and not changed.
+    const file = /sprite-[\w-]+\.svg/.exec(valueOf(result.css, 'd'))![0]
+    expect(await result.output.read(`assets/${file}`)).toBe(sprite)
+    expect(result.css).not.toContain('#sqk')
+  })
+
+  it('keep the fragment of an SVG file in the public folder', async () => {
+    const files = {
+      'src/a.css': '.a{background:url(/sprite.svg)}.b{background:url(/sprite.svg#icon)}',
+      'public/sprite.svg': sprite,
+    }
+    const { css } = await render(files, { svg: true })
+    expect(valueOf(css, 'a')).toMatch(/^background:url\("\/assets\/sprite-[\w-]+\.svg"\)$/)
+    expect(valueOf(css, 'b')).toBe('background:url("/sprite.svg#icon")')
   })
 })
 
