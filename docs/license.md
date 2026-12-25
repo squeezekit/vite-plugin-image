@@ -8,13 +8,13 @@ This page explains the license in simple words. If something here differs from t
 
 ## Do I have to pay?
 
-| You are                                                                          | Cost                           |
-| -------------------------------------------------------------------------------- | ------------------------------ |
-| A person with a personal project                                                 | Free                           |
-| A freelancer or a company with up to US $500,000 a year **and** up to 100 people | Free                           |
-| A company with more than US $500,000 a year **or** more than 100 people          | [From US $49 a month](#prices) |
-| Anyone who only tries the plugin, or uses it for development and in tests        | Free                           |
-| A school, a non-profit or a public office: the same limits as for a company      | Depends on size                |
+| You are                                                                         | Cost                           |
+| ------------------------------------------------------------------------------- | ------------------------------ |
+| A person with a personal project                                                | Free                           |
+| A freelancer or a company with up to US $500,000 a year **and** up to 50 people | Free                           |
+| A company with more than US $500,000 a year **or** more than 50 people          | [From US $49 a month](#prices) |
+| Anyone who only tries the plugin, or uses it for development and in tests       | Free                           |
+| A school, a non-profit or a public office: the same limits as for a company     | Depends on size                |
 
 - The amount is the largest of your revenue, your budget and the funding you received in the last 12 months.
 - Employees and contractors count. Companies that belong together count as one.
@@ -41,8 +41,11 @@ You can change the plugin for your own projects, and [pull requests](../CONTRIBU
 
 | License    | For companies with                                          | Per month | Per year  |
 | ---------- | ----------------------------------------------------------- | --------- | --------- |
-| Company    | up to US $10 million a year **and** up to 250 people        | US $49    | US $490   |
-| Enterprise | more than US $10 million a year **or** more than 250 people | US $199   | US $1,990 |
+| Team       | more than US $500,000 a year **or** more than 50 people     | US $49    | US $490   |
+| Business   | more than US $1 million a year **or** more than 100 people  | US $149   | US $1,490 |
+| Enterprise | more than US $10 million a year **or** more than 250 people | US $499   | US $4,990 |
+
+If more than one row fits, the last one counts. For example, a company with US $600,000 a year and 120 people needs a Business license.
 
 One license covers one company with all its projects and developers, for as long as you pay for it.
 
@@ -56,5 +59,5 @@ Four years after its release, a version changes to the [MIT license](https://ope
 
 New limits do not change the license of older versions:
 
-- Version 0.2.0 is free up to US $1 million a year instead of US $500,000.
+- Version 0.2.0 is free up to US $1 million a year and 100 people.
 - Versions before 0.2.0 were published as `@squeezekit/vite-plugin-image` under the MIT license.

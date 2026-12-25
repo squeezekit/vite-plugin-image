@@ -4,7 +4,7 @@ This project follows [Semantic Versioning](https://semver.org).
 
 ## 0.2.1
 
-- **Changed:** The plugin is now free for companies with up to US $500,000 a year, instead of US $1 million. The limit of 100 people stays the same. Larger companies need a [license](docs/license.md#prices), from US $49 a month. Version 0.2.0 keeps its limit
+- **Changed:** The plugin is now free for companies with up to US $500,000 a year and up to 50 people, instead of US $1 million and 100 people. Larger companies need a [license](docs/license.md#prices), from US $49 a month. Version 0.2.0 keeps its limits
 
 ## 0.2.0
 
