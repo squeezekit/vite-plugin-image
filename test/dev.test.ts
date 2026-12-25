@@ -146,7 +146,7 @@ it('dev shows the files of the author with effort.dev: false', async () => {
     const html = await site.server.transformIndexHtml('/index.html', body)
     expect(html).toContain('<picture><img width="400" height="300" src="./src/hero.jpg" alt=""></picture>')
     const { code } = (await site.server.transformRequest('/src/App.tsx'))!
-    expect(code).toMatch(/import __image0 from "\/src\/hero\.jpg\?(?:import&)?no-inline/)
+    expect(code).toMatch(/import __image0_0 from "\/src\/hero\.jpg\?(?:import&)?no-inline/)
     expect(code).toMatch(/\("picture", \{/)
     expect(existsSync(site.cache)).toBe(false)
   } finally {

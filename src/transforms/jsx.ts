@@ -117,27 +117,27 @@ export async function transformJsx(
     return { start: element.start, end: element.end, nameEnd: name.end, attributes: list, spread }
   }
 
-  const imports = new Imports(code)
+  const imports = Imports.forElements(elements, code)
   const from = path.dirname(id)
-  const dialect: Dialect = {
+  const dialectFor = (names: Imports): Dialect => ({
     resolve: (url) => resolveImage({ url, from, config: context.config, resolveId: resolve.url }),
     attribute: (name, value) =>
       name === 'style'
         ? `style={${styleObject(value)}}`
         : `${REACT_NAMES[name] ?? name}="${escapeAttribute(value)}"`,
     files(name, candidates) {
-      if (name === 'src') return `src={${imports.name(candidates[0]!)}}`
-      const list = candidates.map((candidate) => `\${${imports.name(candidate)}}${descriptor(candidate)}`)
+      if (name === 'src') return `src={${names.name(candidates[0]!)}}`
+      const list = candidates.map((candidate) => `\${${names.name(candidate)}}${descriptor(candidate)}`)
       return `srcSet={\`${list.join(', ')}\`}`
     },
     hoist: ({ name }) => name === 'key' || name === 'slot',
     close: ' />',
     needsImports: true,
-  }
+  })
 
   const output = new MagicString(code)
   await Promise.all(
-    elements.map(({ node, picture }) => {
+    elements.map(({ node, picture }, index) => {
       const markup: ImageMarkup = { img: toTag(node) }
       if (picture) {
         const children = picture.children.filter((child: Node) => {
@@ -151,13 +151,14 @@ export async function transformJsx(
           dynamic: children.length !== sources.length + 1 || !children.includes(node),
         }
       }
+      const dialect = dialectFor(imports[index]!)
       return rewriteImage({ context, dialect, code, id, output }, markup)
     }),
   )
   if (!output.hasChanged()) return undefined
   removeUnusedImports(output, own)
 
-  const statements = String(imports)
+  const statements = imports.join('')
   if (statements) {
     // Directives such as 'use client' have to stay in front of the imports.
     const first = program.body.find((node: Node) => !node.directive)

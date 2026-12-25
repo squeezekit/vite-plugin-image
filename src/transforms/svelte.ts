@@ -101,24 +101,24 @@ export async function transformSvelte(
     }
   }
 
-  const imports = new Imports(code)
+  const imports = Imports.forElements(elements, code)
   const from = path.dirname(id)
-  const dialect: Dialect = {
+  const dialectFor = (names: Imports): Dialect => ({
     resolve: (url) => resolveImage({ url, from, config: context.config, resolveId: resolve.url }),
     attribute: (name, value) => `${name}="${escapeAttribute(value).replace(/\{/g, '&#123;')}"`,
     files(name, candidates) {
-      if (name === 'src') return `src={${imports.name(candidates[0]!)}}`
-      const list = candidates.map((candidate) => `{${imports.name(candidate)}}${descriptor(candidate)}`)
+      if (name === 'src') return `src={${names.name(candidates[0]!)}}`
+      const list = candidates.map((candidate) => `{${names.name(candidate)}}${descriptor(candidate)}`)
       return `srcset="${list.join(', ')}"`
     },
     hoist: ({ name }) => name === 'slot' || name === 'AnimateDirective',
     close: ' />',
     needsImports: true,
-  }
+  })
 
   const output = new MagicString(code)
   await Promise.all(
-    elements.map(({ node, picture, scope }) => {
+    elements.map(({ node, picture, scope }, index) => {
       const markup: ImageMarkup = { img: toTag(node, scope) }
       if (picture) {
         const children = picture.fragment.nodes.filter(
@@ -131,13 +131,14 @@ export async function transformSvelte(
           dynamic: children.length !== sources.length + 1 || !children.includes(node),
         }
       }
+      const dialect = dialectFor(imports[index]!)
       return rewriteImage({ context, dialect, code, id, output }, markup)
     }),
   )
   if (!output.hasChanged()) return undefined
   removeUnusedImports(output, own)
 
-  const statements = String(imports)
+  const statements = imports.join('')
   if (statements && ast.instance) output.appendRight(ast.instance.content.start, `\n${statements}`)
   else if (statements) output.prepend(`<script>\n${statements}</script>\n\n`)
   return output

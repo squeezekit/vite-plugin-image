@@ -76,6 +76,7 @@ Run `npm run check` and `npm test` before you say that something is done.
 - Without Vite, `configResolved` never runs and `this.environment` does not exist. Check `standalone` before you use it.
 - `rolldown` and `rollup` are only installed for `test/standalone.test.ts`.
 - Run the tests in one process. They share `test/.tmp`.
+- Images of a component are encoded at the same time and are ready in any order. Elements must not share anything that counts or collects in that order, so `Imports.forElements()` creates one list for each. `test/order.test.ts` checks this.
 - Results must not depend on the speed or the number of cores. In `src/search.ts`, work that runs at the same time only sees what was known before it started, so `BATCH` is a constant.
 - sharp 0.36 will write JPEG XL, but reject SVG and JPEG XL files as input by default. `src/icons.ts`, `src/svg.ts` and the paranoid search read them.
 - In dev, files in the cache are named before they exist. `Encoder.prepare` creates the name, `resolveId` lets scripts import it, and a middleware encodes it. Vite resolves each import a second time without `?no-inline`.

@@ -27,16 +27,23 @@ export function relativeUrls(
     .join(', ')
 }
 
-/** Collects `import` statements for generated files. */
+/** Collects `import` statements for the generated files of one element. */
 export class Imports {
   readonly #names = new Map<string, string>()
   readonly #prefix: string
 
-  /** Picks names that do not occur in `code`. */
-  constructor(code: string) {
+  private constructor(prefix: string) {
+    this.#prefix = prefix
+  }
+
+  /**
+   * Creates one list for each element, with names that do not occur in `code`. Which image is
+   * ready first depends on the computer, so elements that share a list would change the code.
+   */
+  static forElements(elements: unknown[], code: string): Imports[] {
     let prefix = '__image'
     while (code.includes(prefix)) prefix = `_${prefix}`
-    this.#prefix = prefix
+    return elements.map((_, index) => new Imports(`${prefix}${index}_`))
   }
 
   name(candidate: Candidate): string {
@@ -93,20 +100,22 @@ export async function importedImages(
   resolve: ResolveImport,
   offset = 0,
 ): Promise<ImportedImages> {
-  const files = new Map<string, string>()
-  const statements: ImageImport[] = []
-  await Promise.all(
+  const found = await Promise.all(
     body
       .filter((node) => node.type === 'ImportDeclaration' && node.importKind !== 'type')
       .map(async (node) => {
-        const local = node.specifiers.find((s: Node) => s.type === 'ImportDefaultSpecifier')?.local.name
-        const file = local && (await resolve(node.source.value))
-        if (!file) return
-        files.set(local, file)
-        if (node.specifiers.length > 1) return
-        statements.push({ name: local, start: offset + node.start, end: offset + node.end })
+        const name = node.specifiers.find((s: Node) => s.type === 'ImportDefaultSpecifier')?.local.name
+        return { node, name, file: name && (await resolve(node.source.value)) }
       }),
   )
+  const files = new Map<string, string>()
+  const statements: ImageImport[] = []
+  for (const { node, name, file } of found) {
+    if (!file) continue
+    files.set(name, file)
+    if (node.specifiers.length > 1) continue
+    statements.push({ name, start: offset + node.start, end: offset + node.end })
+  }
   return { files, statements }
 }
 
