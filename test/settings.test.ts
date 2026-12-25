@@ -208,6 +208,10 @@ describe('build settings', () => {
       // Without that place, nothing uses the original any more.
       expect(await listed([background, '.b{color:red}'], config, query)).toEqual([converted, converted])
     })
+
+    it('stays in the manifests with a URL that has a query', async () => {
+      expect(await listed([background, '.b{background:url("./my bg.jpg?v=2")}'])).toEqual([all, all])
+    })
   })
 
   it('write: false', async () => {
