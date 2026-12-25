@@ -6,7 +6,7 @@ Turn the images on your site into responsive AVIF and WebP versions at build tim
 
 _Part of SqueezeKit, a family of Vite plugins that make websites lighter._
 
-**Free for personal projects and most companies.** Companies with more than US $1 million a year or more than 100 people [need a license](docs/license.md).
+**Free for personal projects and small companies.** Companies with more than US $500,000 a year or more than 100 people [need a license](docs/license.md).
 
 - **No special syntax.** Works on the `<img>` tags, `srcset`s and `<picture>` elements you already have.
 - **Improves existing `srcset`s.** Adds missing formats and widths, and keeps your files, `sizes` and art direction.
@@ -168,8 +168,8 @@ Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md
 
 The source code is public under the [Business Source License 1.1](LICENSE):
 
-- **Free** for you and for companies with up to US $1 million a year and up to 100 people.
-- **Larger companies** need a [company license](docs/license.md#buy-a-company-license).
+- **Free** for you and for companies with up to US $500,000 a year and up to 100 people.
+- **Larger companies** need a [license](docs/license.md#prices), from US $49 a month.
 - You cannot offer the plugin, or a copy of it, as a competing product.
 - Each version changes to the MIT license four years after its release.
 

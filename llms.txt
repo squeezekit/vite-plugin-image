@@ -12,7 +12,7 @@ Important details:
 - Animated GIFs become animated WebP. SVG files only get smaller with `svg: true` and the package `svgo`.
 - Builds use the slow `effort: 'best'`, which raises the quality of images that would lose details, and cache the results. A `quality` in `encode` turns that off. Dev encodes images when the browser asks for them.
 - For mobile apps with Capacitor, use `app: true` or `SQUEEZEKIT_IMAGE_APP=1`. Each image then becomes one file.
-- The license is BUSL-1.1, not an open source license. The plugin is free for people and companies with up to US $1 million a year and up to 100 people. Larger companies need a [company license](docs/license.md).
+- The license is BUSL-1.1, not an open source license. The plugin is free for people and companies with up to US $500,000 a year and up to 100 people. Larger companies need a [license](docs/license.md), from US $49 a month.
 - Angular is not supported, because `ng build` does not use Vite.
 - Images that are remote or only known at runtime are skipped.
 - Settings go into the plugin options, `SQUEEZEKIT_IMAGE_*` environment variables or `data-srcset-*` attributes. There are no command line flags.

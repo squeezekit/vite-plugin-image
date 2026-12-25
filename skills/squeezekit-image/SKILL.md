@@ -10,7 +10,7 @@ description: Set up, configure and debug @squeezekit/vite-plugin-squeeze-images,
 ## Set it up
 
 1. Check the requirements: Vite 8 or later (or Vite+) and Node.js 22.12 or later. Do not install it with an older Vite.
-2. Install it: `npm install -D @squeezekit/vite-plugin-squeeze-images`, or the same with the package manager of the project. Tell the user about the license: it is free for people and for companies with up to US $1 million a year and up to 100 people, and larger companies need a [company license](https://github.com/squeezekit/vite-plugin-squeeze-images/blob/main/docs/license.md).
+2. Install it: `npm install -D @squeezekit/vite-plugin-squeeze-images`, or the same with the package manager of the project. Tell the user about the license: it is free for people and for companies with up to US $500,000 a year and up to 100 people, and larger companies need a [paid license](https://github.com/squeezekit/vite-plugin-squeeze-images/blob/main/docs/license.md).
 3. Add it to the Vite config, next to the plugins that are already there. The order does not matter.
 
    ```ts
