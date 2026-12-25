@@ -86,7 +86,7 @@ img {
 }
 ```
 
-Requires Vite 8 or later (or Vite+) and Node.js 22.12 or later. For components, it also works in [Rolldown and Rollup](docs/frameworks.md#rolldown-and-rollup-without-vite).
+Requires Vite 8 or later (or Vite+) and Node.js 26 or later. For components, it also works in [Rolldown and Rollup](docs/frameworks.md#rolldown-and-rollup-without-vite).
 
 ## Options
 

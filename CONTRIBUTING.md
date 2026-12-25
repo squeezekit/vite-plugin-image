@@ -4,7 +4,7 @@ Thank you for helping! For a larger change, please open an issue first, so we ca
 
 ## Setup
 
-You need Node.js 22.18 or later.
+You need Node.js 26 or later.
 
 ```bash
 npm install

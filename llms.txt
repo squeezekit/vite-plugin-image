@@ -2,7 +2,7 @@
 
 > A Vite plugin that turns images into responsive AVIF and WebP versions at build time. It works on plain `<img>` tags, on a `srcset` or `<picture>` that already exists, and on CSS backgrounds, in HTML, React, Vue and Svelte projects. It also creates all favicons from one `<link rel="icon">` in HTML files.
 
-Install it with `npm install -D @squeezekit/vite-plugin-squeeze-images` and add `squeezeImages()` to `plugins` in `vite.config.ts`. It needs Vite 8 or later and Node.js 22.12 or later, and works without options.
+Install it with `npm install -D @squeezekit/vite-plugin-squeeze-images` and add `squeezeImages()` to `plugins` in `vite.config.ts`. It needs Vite 8 or later and Node.js 26 or later, and works without options.
 
 Important details:
 

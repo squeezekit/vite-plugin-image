@@ -11,7 +11,7 @@ yarn add -D @squeezekit/vite-plugin-squeeze-images
 bun add -d @squeezekit/vite-plugin-squeeze-images
 ```
 
-You need Vite 8 or later, or Vite+, and Node.js 22.12 or later. The plugin encodes images with [sharp](https://sharp.pixelplumbing.com), which is installed along with it and comes ready to use for macOS, Windows and Linux.
+You need Vite 8 or later, or Vite+, and Node.js 26 or later. The plugin encodes images with [sharp](https://sharp.pixelplumbing.com), which is installed along with it and comes ready to use for macOS, Windows and Linux.
 
 ## 2. Add the plugin
 

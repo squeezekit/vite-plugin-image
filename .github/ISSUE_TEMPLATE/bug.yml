@@ -30,7 +30,7 @@ body:
     id: versions
     attributes:
       label: Versions
-      placeholder: '@squeezekit/vite-plugin-squeeze-images 0.1.0, Vite 8.4, Node.js 24, macOS'
+      placeholder: '@squeezekit/vite-plugin-squeeze-images 0.1.0, Vite 8.4, Node.js 26, macOS'
     validations:
       required: true
   - type: input
