@@ -39,18 +39,37 @@ async function loadCompiler<T extends { parse: unknown }>(root: string, name: st
 const textOf = (source: string | Uint8Array): string =>
   typeof source === 'string' ? source : Buffer.from(source).toString()
 
+/** Looks for the name of an output file in a text, also in the form that it has in a URL. */
+function mentions(text: string, fileName: string): boolean {
+  const base = path.posix.basename(fileName)
+  return text.includes(base) || text.includes(encodeURI(base))
+}
+
 /**
  * Tells Vite which images the stylesheets of a script use now. Its manifests are written
  * after this, and servers preload what they list.
  */
-function updateMetadata(bundle: Rolldown.OutputBundle, replaced: Map<string, Set<string>>): void {
+function updateMetadata(
+  bundle: Rolldown.OutputBundle,
+  replaced: Map<string, Set<string>>,
+  cssCodeSplit: boolean,
+): void {
+  const sheets = Object.values(bundle).flatMap((file) =>
+    file.type === 'asset' && file.fileName.endsWith('.css')
+      ? { name: file.fileName, css: textOf(file.source) }
+      : [],
+  )
   for (const file of Object.values(bundle)) {
-    const assets = file.type === 'chunk' ? file.viteMetadata?.importedAssets : undefined
-    if (file.type !== 'chunk' || !assets) continue
+    if (file.type !== 'chunk' || !file.viteMetadata) continue
+    const { importedAssets: assets, importedCss } = file.viteMetadata
+    // Without `cssCodeSplit`, Vite does not say that a script needs the only stylesheet.
+    // Stylesheets that a script imports with `?url` are assets.
+    const own = sheets.filter(({ name }) => !cssCodeSplit || importedCss.has(name) || assets.has(name))
+    const texts = [file.code, ...own.map(({ css }) => css)]
     for (const [name, names] of replaced) {
       if (!assets.has(name)) continue
-      // The script can use the original as well.
-      if (!file.code.includes(path.posix.basename(name))) assets.delete(name)
+      // The script can use the original as well, and so can CSS that stays as it is.
+      if (!texts.some((text) => mentions(text, name))) assets.delete(name)
       for (const added of names) assets.add(added)
     }
   }
@@ -63,10 +82,7 @@ function removeUnused(bundle: Rolldown.OutputBundle, names: Iterable<string>): v
     return /\.(?:css|html|json|webmanifest|svg|js)$/.test(fileName) ? textOf(file.source) : []
   })
   for (const name of names) {
-    const base = path.posix.basename(name)
-    if (!(name in bundle) || texts.some((text) => text.includes(base) || text.includes(encodeURI(base))))
-      continue
-    delete bundle[name]
+    if (name in bundle && !texts.some((text) => mentions(text, name))) delete bundle[name]
   }
 }
 
@@ -312,7 +328,7 @@ export function squeezeImages(options: ImageOptions = {}): Plugin[] {
           if (source.includes('#sqk-')) file.source = await transformCss(context, source, outputFor(fileName))
         }
       }
-      updateMetadata(bundle, replaced)
+      updateMetadata(bundle, replaced, this.environment.config.build.cssCodeSplit)
       if (resolved.app) removeUnused(bundle, replaced.keys())
     },
     writeBundle() {

@@ -161,6 +161,55 @@ describe('build settings', () => {
     expect(manifest['index.html']!.assets!.join(' ')).toContain('bg-402w')
   })
 
+  describe('an original that a stylesheet uses in a place that stays as it is', () => {
+    const background = '.a{background:url("./my bg.jpg")}'
+    const border = '.b{border-image:url("./my bg.jpg") 1}'
+    const listed = async (sheets: [string, string], config: InlineConfig = {}, query = '') => {
+      const project = await fixture(
+        {
+          'index.html': '<script type="module" src="/main.js"></script>',
+          'main.js': `import './a.css'\nimport * as b from './b.css${query}'\nconsole.log(b)`,
+          'a.css': sheets[0],
+          'b.css': sheets[1],
+          'my bg.jpg': files['bg.jpg']!,
+        },
+        auto,
+      )
+      const output = await project.build({
+        ...config,
+        build: { manifest: true, ssrManifest: true, ...config.build },
+      })
+      const manifest = JSON.parse(await output.read('.vite/manifest.json')) as Record<
+        string,
+        { assets?: string[] }
+      >
+      const preload = JSON.parse(await output.read('.vite/ssr-manifest.json')) as Record<string, string[]>
+      const short = (names: string[]): string[] =>
+        images({ ...output, files: names })
+          .map((name) => name.replace(/-[\w-]{8}(?=\.)/, ''))
+          .toSorted()
+      return [short(manifest['index.html']!.assets!), short(preload['main.js']!)]
+    }
+    const converted = ['my-bg-402w.avif', 'my-bg-402w.webp']
+    const all = [...converted, 'my bg.jpg'].toSorted()
+
+    it.each<[string, InlineConfig, string?]>([
+      ['default settings', {}],
+      ['cssCodeSplit: false', { build: { cssCodeSplit: false } }],
+      ['base: "./"', { base: './' }],
+      [
+        'renderBuiltUrl',
+        { experimental: { renderBuiltUrl: (name) => `https://cdn.example.com/${name}?v=1` } },
+      ],
+      ['iife', { build: { rolldownOptions: { output: { format: 'iife', codeSplitting: false } } } }],
+      ['a stylesheet imported with ?url', {}, '?url'],
+    ])('stays in the manifests with %s', async (_, config, query) => {
+      expect(await listed([background, border], config, query)).toEqual([all, all])
+      // Without that place, nothing uses the original any more.
+      expect(await listed([background, '.b{color:red}'], config, query)).toEqual([converted, converted])
+    })
+  })
+
   it('write: false', async () => {
     const project = await fixture(files, auto)
     const result = (await build(

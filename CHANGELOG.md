@@ -9,6 +9,7 @@ This project follows [Semantic Versioning](https://semver.org).
 - Fixes the names of JavaScript files with JSX and Svelte components that show several images. They depended on which image was ready first, so two builds of the same code could create different names. When you update, the names of these files can change once
 - Fixes builds with Vite 8.4 or later that stopped with `Unable to get file name for unknown file` when CSS has a URL with a query or fragment, such as `url(./photo.png?v=2)` or `url(./sprite.svg#icon)`. These URLs stay as they are
 - Fixes backgrounds such as `url(/sprite.svg#icon)` with a file in the `public` folder and [`svg: true`](docs/options.md#svg). They lost the part after the `#`
+- Fixes `build.manifest` and `build.ssrManifest` when a stylesheet uses an image in a background and also in a place that the plugin does not change, such as `border-image`. The original was missing from the lists, although the CSS still needs it
 
 ## 0.2.1
 
