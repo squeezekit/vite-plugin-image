@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="./src/icon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>HTML playground</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <h1>HTML</h1>
+    <h2>Plain image</h2>
+    <img id="plain" src="./src/hero.jpg" alt="Mountains at sunset" />
+    <h2>Existing srcset</h2>
+    <img
+      id="srcset"
+      src="./src/hero.jpg"
+      srcset="./src/hero-800.jpg 800w, ./src/hero.jpg 2400w"
+      sizes="(min-width: 800px) 50vw, 100vw"
+      alt="Mountains at sunset"
+    />
+    <h2>Existing picture with art direction</h2>
+    <picture>
+      <source media="(min-width: 800px)" srcset="./src/hero.jpg" />
+      <img id="picture" src="./src/hero-800.jpg" alt="Mountains at sunset" />
+    </picture>
+    <h2>Lazy image from public/</h2>
+    <img id="lazy" src="/public.jpg" loading="lazy" width="600" alt="Mountains at sunset" />
+    <h2>CSS background</h2>
+    <div id="background" class="background"></div>
+  </body>
+</html>

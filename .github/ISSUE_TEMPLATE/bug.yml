@@ -1,0 +1,40 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: markup
+    attributes:
+      label: The image in your source code
+      description: The `<img>`, `<picture>` or CSS, and how it is imported if it is.
+      render: html
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Your plugin options
+      render: ts
+  - type: textarea
+    id: report
+    attributes:
+      label: "The output of the build with `report: 'verbose'`"
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: '@squeezekit/vite-plugin-squeeze-images 0.1.0, Vite 8.4, Node.js 24, macOS'
+    validations:
+      required: true
+  - type: input
+    id: reproduction
+    attributes:
+      label: Link to a repository that shows the problem
+      description: Optional, but it makes a fix much faster.

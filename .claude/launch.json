@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "html",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "playground/html", "--port", "4301", "--strictPort"],
+      "port": 4301
+    },
+    {
+      "name": "react",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "playground/react", "--port", "4302", "--strictPort"],
+      "port": 4302
+    },
+    {
+      "name": "vue",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "playground/vue", "--port", "4303", "--strictPort"],
+      "port": 4303
+    },
+    {
+      "name": "svelte",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "preview", "playground/svelte", "--port", "4304", "--strictPort"],
+      "port": 4304
+    }
+  ]
+}

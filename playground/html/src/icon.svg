@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>SqueezeKit Image</title>
+  <clipPath id="body">
+    <path d="M30 8H98C112 8 121 18 118 31C115 42 109 48 109 58C109 72 116 83 119 96C122 109 112 120 98 120H30C16 120 6 109 9 96C12 83 19 72 19 58C19 48 13 42 10 31C7 18 16 8 30 8Z"/>
+  </clipPath>
+  <g clip-path="url(#body)">
+    <path fill="#5CC3FF" d="M0 0H128V128H0Z"/>
+    <path fill="#1D5FC4" d="M-4 128L38 82C41 79 45 79 48 82L64 99L78 85C81 82 85 82 88 85L132 128Z"/>
+  </g>
+  <path fill="none" stroke="#241A12" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M34 38L50 50L34 62M94 38L78 50L94 62"/>
+</svg>

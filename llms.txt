@@ -1,0 +1,36 @@
+# @squeezekit/vite-plugin-squeeze-images
+
+> A Vite plugin that turns images into responsive AVIF and WebP versions at build time. It works on plain `<img>` tags, on a `srcset` or `<picture>` that already exists, and on CSS backgrounds, in HTML, React, Vue and Svelte projects. It also creates all favicons from one `<link rel="icon">` in HTML files.
+
+Install it with `npm install -D @squeezekit/vite-plugin-squeeze-images` and add `squeezeImages()` to `plugins` in `vite.config.ts`. It needs Vite 8 or later and Node.js 22.12 or later, and works without options.
+
+Important details:
+
+- The plugin adds `width` and `height` attributes, so images whose width is set in CSS also need `height: auto`.
+- An `<img>` gets a `<picture>` around it, so selectors such as `.card > img` no longer match.
+- By default it creates what the browsers in Vite's `build.target` need: AVIF with WebP as the fallback, and no JPEG or PNG. Add `formats: ['avif', 'webp', 'original']` when other programs read the images.
+- Animated GIFs become animated WebP. SVG files only get smaller with `svg: true` and the package `svgo`.
+- Builds use the slow `effort: 'best'`, which raises the quality of images that would lose details, and cache the results. A `quality` in `encode` turns that off. Dev encodes images when the browser asks for them.
+- For mobile apps with Capacitor, use `app: true` or `SQUEEZEKIT_IMAGE_APP=1`. Each image then becomes one file.
+- The license is BUSL-1.1, not an open source license. The plugin is free for people and companies with up to US $1 million a year and up to 100 people. Larger companies need a [company license](docs/license.md).
+- Angular is not supported, because `ng build` does not use Vite.
+- Images that are remote or only known at runtime are skipped.
+- Settings go into the plugin options, `SQUEEZEKIT_IMAGE_*` environment variables or `data-srcset-*` attributes. There are no command line flags.
+
+## Documentation
+
+- [Getting started](docs/getting-started.md): installation, CSS to check, first build
+- [Options](docs/options.md): every option with type, default and example, and the environment variables
+- [Settings for a single image](docs/per-image.md): `data-srcset-*` attributes and editor completion
+- [Existing srcset and picture](docs/existing-srcset.md): what is added to markup that is already responsive
+- [Frameworks](docs/frameworks.md): what is supported in HTML, React, Vue, Svelte and CSS, mobile apps with Capacitor, Vite+, Rolldown and Rollup
+- [Favicons](docs/favicon.md): which icons are created from one SVG or PNG, home screen icons, web app manifests
+- [Recipes](docs/recipes.md): caching in CI, faster builds, flex and grid layouts, different settings per folder, prerendered and server-rendered sites
+- [Troubleshooting](docs/troubleshooting.md): reasons why an image is skipped, and other common problems
+- [License](docs/license.md): who can use the plugin for free, and how to buy a license
+
+## Optional
+
+- [How it works](docs/how-it-works.md): the build steps, how Vite's build settings are followed, the cache and dev mode
+- [Skill for coding assistants](skills/squeezekit-image/SKILL.md): step-by-step instructions, included in the npm package and linked with `npx skills sync --include @squeezekit/vite-plugin-squeeze-images`
+- [Changelog](CHANGELOG.md)

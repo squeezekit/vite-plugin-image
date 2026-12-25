@@ -1,0 +1,45 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "img",
+      "attributes": [
+        {
+          "name": "data-srcset-ignore",
+          "description": "Leave this image exactly as it is. (@squeezekit/vite-plugin-squeeze-images)",
+          "valueSet": "v"
+        },
+        {
+          "name": "data-srcset-widths",
+          "description": "Widths to generate for this image, in pixels. Example: \"400,800\" (@squeezekit/vite-plugin-squeeze-images)"
+        },
+        {
+          "name": "data-srcset-formats",
+          "description": "Formats to generate for this image, best first. The last one is the fallback. (@squeezekit/vite-plugin-squeeze-images)",
+          "values": [
+            { "name": "avif,webp" },
+            { "name": "avif,webp,original" },
+            { "name": "webp,original" },
+            { "name": "avif,original" },
+            { "name": "original" },
+            { "name": "webp" }
+          ]
+        },
+        {
+          "name": "data-srcset-quality",
+          "description": "Quality for this image, from 1 to 100. Applies to all formats but PNG. (@squeezekit/vite-plugin-squeeze-images)"
+        }
+      ]
+    },
+    {
+      "name": "link",
+      "attributes": [
+        {
+          "name": "data-srcset-ignore",
+          "description": "Leave the icons of this page exactly as they are. (@squeezekit/vite-plugin-squeeze-images)",
+          "valueSet": "v"
+        }
+      ]
+    }
+  ]
+}

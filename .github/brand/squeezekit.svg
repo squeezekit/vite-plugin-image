@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>SqueezeKit</title>
+  <path fill="#FFB21A" d="M30 8H98C112 8 121 18 118 31C115 42 109 48 109 58C109 72 116 83 119 96C122 109 112 120 98 120H30C16 120 6 109 9 96C12 83 19 72 19 58C19 48 13 42 10 31C7 18 16 8 30 8Z"/>
+  <g fill="none" stroke="#241A12" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="10" d="M34 46L50 58L34 70M94 46L78 58L94 70"/>
+    <path stroke-width="9" d="M53 88C59 96 69 96 75 88"/>
+  </g>
+</svg>
